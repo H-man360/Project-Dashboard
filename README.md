@@ -1,6 +1,4 @@
 # Project-Dashboard
-Interactive Excel VBA Student Management &amp; Analytics Dashboard with Teacher Manual.
-# Student Management & Analytics Dashboard (Excel VBA)
 
 An interactive, macro-enabled Microsoft Excel dashboard built with **VBA** for managing student records, academic performance, attendance, and analytics—complete with a project report and a teacher manual.
 
