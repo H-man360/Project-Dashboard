@@ -1,0 +1,146 @@
+==============================================================================
+PROJECT DASHBOARD — WHAT'S NEW (VERSION 0.0.2)
+Release Date: December 24, 2026
+Authors: Samarth Ghodake & Helium
+==============================================================================
+
+This release upgrades Project Dashboard with a dedicated hierarchical Marks
+configuration sheet, voluntary Attendance-to-Marks conversion, customizable
+detection rules, multi-subject binary attendance auto-detection, refined
+5-tier color badging, layout polish across Master_Sheet and PDF exports, and
+a complete 300-student testing suite.
+
+------------------------------------------------------------------------------
+NEW FEATURES
+------------------------------------------------------------------------------
+1. Dedicated Hierarchical Marks Sheet (MarksManager.bas)
+   - Replaced the legacy Alias_Map!G:J marks table with a dedicated Marks
+     configuration sheet supporting parent Subjects and sub-assessments.
+   - Live Max Marks and Passing Marks validation per subject/sub-category.
+   - GetAssessmentCaps now reads Max/Pass caps directly from the Marks sheet
+     (Col C = Name, Col E = Max Marks, Col F = Passing Marks), with fallback
+     to Alias_Map!G:I and then 100 / 40.
+
+2. Voluntary Attendance vs Marks Side Panel (Marks!I:L)
+   - Added a mandatory Attendance vs Marks side panel beside the main Marks
+     table (Col H spacer).
+   - Per-subject YES/NO dropdown toggle (defaults to NO) lets users decide
+     anytime whether to include Attendance marks in a subject's score.
+   - Flipping Enabled? to YES immediately inserts &lt;Subject&gt;_Attendance inside
+     Marks!A:G and auto-adjusts parent Subject Max Marks; flipping to NO
+     removes it and auto-subtracts. Editing Max Att Marks updates by delta.
+   - Editable 8-row variable-marks slab table (Min %, Max %, Awarded Marks)
+     supporting both fixed marks (e.g., 5, 4, 3) and percentage strings.
+   - Master_Sheet 6. EXAM SUMMARY appends an Attendance (xx.x%) bonus row
+     inside the subject group when enabled and adds awarded marks to the
+     subject total, max cap, and pass cap.
+
+3. Customizable Detection Dictionary (DetectionDict.bas)
+   - Added Detection_Dict sheet for customizable keyword-based column
+     detection rules without hardcoding header names in VBA.
+   - Retired the legacy temporary Result Colors swatch table once the final
+     5-tier RGB palette was locked into Module1_Final_Complete.bas.
+
+4. Multi-Subject Binary Attendance Auto-Detection (BinaryAttendanceImport.bas)
+   - Added ExtractSubjectFromTabName to auto-detect Subject and Theory or
+     Practical directly from sheet tab names (e.g., Maths_Theory,
+     C_Prog_Practical, Physics Lab) for one-click multi-subject imports.
+   - Prompts only when a tab name is generic (e.g., Sheet1, Theory).
+   - Added a Binary (1/0) Muster Guard inside ImportData that stops users
+     from accidentally importing binary muster sheets as regular marks and
+     directs them to Import Attendance (1/0).
+
+5. CGPA KPI Calculation
+   - Added CGPA calculation to Master_Sheet and PDF exports:
+     ROUND(pct / 9.5, 2), clamped between 0.00 and 10.00.
+
+------------------------------------------------------------------------------
+UI, STYLING & LAYOUT REFINEMENTS
+------------------------------------------------------------------------------
+- Master_Sheet Attendance Repositioned: Moved Section 7 (SUBJECT-WISE
+  ATTENDANCE [Theory & Practical]) to Master_Sheet!L17:P right beside
+  6. EXAM SUMMARY (Col K spacer) to utilize empty space cleanly.
+- Refined Borders & Theme: Applied Obsidian Charcoal (#111827), Deep Slate
+  (#1E293B), Champagne Gold (#B4914B), and Warm Alabaster (#F8F7F3) with
+  thin Champagne Gold dividers (xlThin) between subjects and warm hairline
+  inner borders. Cleared stray left/side borders on L17:P18 and widened
+  columns M, N, and O so "Overall %" displays cleanly.
+- Focused 5-Tier Color Badging: In 6. EXAM SUMMARY, ONLY Marks (Col G) and
+  Result (Col J) are color-badged. Exam / Test labels (Col F) stay clean
+  neutral alternating Alabaster / White with Obsidian text.
+- Finalized 5-Tier Result & Marks Palette:
+    * Pass (Topper)   : BG RGB(219, 234, 254) | FG RGB(29, 78, 216)
+    * Pass            : BG RGB(220, 252, 231) | FG RGB(21, 128, 61)
+    * Pass (Edge)     : BG RGB(254, 249, 195) | FG RGB(133, 77, 14)
+    * Fail            : BG RGB(255, 80, 80)   | FG RGB(192, 0, 0)
+    * Fail (Critical) : BG RGB(192, 0, 0)     | FG RGB(0, 0, 0)
+- PDF Export v2 (ExportStudentReportPDF_v2.bas): Updated attendance scan
+  and render loop to detect L17:P first (Col E fallback), thin Gold borders,
+  no chart/graph, CGPA KPI included, and clean multi-page A4 flow.
+
+------------------------------------------------------------------------------
+BUG FIXES
+------------------------------------------------------------------------------
+- ClearSearchBox (Error #1004 & Frozen Events): Added On Error GoTo CleanExit
+  so Application.EnableEvents is always restored, and added cell-by-cell
+  MergeArea.UnMerge across A19:P before clearing contents.
+- Viewer DOB Verification: Moved the failed-verification MsgBox before
+  ClearSearchBox and added support for both YYYY-MM-DD and DD-MM-YYYY.
+- Legacy Alias_Map!G:J Auto-Writers Disabled: Turned EnsureExamSchemeRow and
+  EnsureSubcategoryHeader into no-ops and widened RemoveOldAliasMarksTable
+  to clear G4:J100 (including fills and borders).
+- Attendance Percentage Scaling: Normalized raw values > 1 by dividing by 100
+  in UpdateAttendanceSection (fixed 8410.0% display).
+- Binary Attendance Header Detection: DetectHeaderRow now normalizes "_" and
+  "-" to spaces and recognizes Full Name, Roll No, Student ID, PRN,
+  Enrollment, Section, and Rno (fixed "no binary detected" error).
+- Leftover Percentage Formatting on Marks Columns: MasterResetAllData now
+  resets Student_DB!H5:ZZ NumberFormat to "General" (fixed 1950.0% display
+  on marks columns after reusing attendance slots).
+- Master Reset Cleanup for Marks Sheet: MasterResetAllData now clears
+  Marks!A5:G and per-subject toggle rows in Marks!I5:L while preserving
+  Rows 1-4 headers/buttons and the custom Attendance slab table.
+- Compile Error Fix: Renamed undefined variable gCount to grpCount in
+  Module1_Final_Complete.bas.
+- Total Cap Display Fix: Fixed incorrect 74.7 / 500.0 totals caused by
+  missing Marks sheet cap lookup.
+
+------------------------------------------------------------------------------
+SECURITY & ROLE ACCESS
+------------------------------------------------------------------------------
+- Photo_Store Visibility: Updated ApplyRoleVisibility so Photo_Store is now
+  visible (xlSheetVisible) for the Developer role while remaining
+  xlSheetVeryHidden for Teacher and Viewer roles.
+- Offline Password Hashing: Auth_Config continues to store one-way offline
+  hashes only (never plaintext). Passwords can be reset anytime via
+  ?OfflineHash("YourNewPassword") in the VBA Immediate Window.
+
+------------------------------------------------------------------------------
+UPDATED VBA MODULES (v0.0.2)
+------------------------------------------------------------------------------
+- Module1_Final_Complete.bas   (core lookup, UI, theme, reset, role access)
+- MarksManager.bas             (hierarchical Marks + Attendance vs Marks)
+- DetectionDict.bas            (customizable column detection rules)
+- BinaryAttendanceImport.bas   (multi-subject 1/0 muster importer)
+- ExportStudentReportPDF_v2.bas (multi-page A4 resume-style PDF exporter)
+
+Note: Remove or comment out any old Worksheet_Change event code left inside
+Sheet4 (Alias_Map). Keep the Worksheet_Change hook in Sheet8 (Marks) calling
+MarksManager.OnMarksCellChanged Me, Target.
+
+------------------------------------------------------------------------------
+INCLUDED 300-STUDENT TESTING SUITE
+------------------------------------------------------------------------------
+- Project_Dashboard_300_Students_Complete.xlsx
+    300 students (ST-101 to ST-400, 60 per Division A-E), 49 columns across
+    5 subjects (Maths, Physics, BEE, EG, C_Prog) x 5 assessments, Theory &
+    Practical attendance, contact/metadata fields, and Marks_Caps_Reference.
+- Project_Dashboard_300_Binary_Attendance.xlsx
+    10 binary muster tabs (Maths_Theory through C_Prog_Practical), 15
+    sessions each (1/0).
+- Project_Dashboard_300_Photos.zip
+    300 matching 300x360 JPEG ID badge photos (ST-101.jpg to ST-400.jpg)
+    color-coded by division.
+
+(Keep raw test datasets and photos out of the public GitHub repository.)
+==============================================================================
