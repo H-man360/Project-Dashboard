@@ -29,5 +29,9 @@ An interactive, macro-enabled Microsoft Excel dashboard built with **VBA** for m
 * **Microsoft Excel** (`.xlsm`)
 * **VBA (Visual Basic for Applications)**
 
+## Password
+* **password for teacher login is ('you need sam')
+* **password for developer login is ('you need lord samarth')**
+
 ---
-*Built by Samarth Ghodake (`H-man360`)*
+*Built by Sam (`H-man360`)*
