@@ -70,5 +70,5 @@ An interactive, offline student data management, attendance tracking, marks conf
 ---
 
 ## Credits
-Built by **Samarth Ghodake** & **Helium**.  
-*(Student datasets and personal photos are intentionally excluded from this release package.)*
+Built by **Sam**
+
