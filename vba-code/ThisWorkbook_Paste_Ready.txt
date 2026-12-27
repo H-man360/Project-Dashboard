@@ -1,0 +1,38 @@
+Option Explicit
+
+Private Sub Workbook_Open()
+    ' adds the Settings sheet and new dictionary rows to older copies
+    On Error Resume Next
+    Call EnsureFutureSetup
+    On Error GoTo 0
+    ' Always open in Viewer (Read-Only) mode with only Master_Sheet visible
+    Call LockAsViewer
+    On Error Resume Next
+    Call BuildToolbar
+End Sub
+
+Private Sub Workbook_SheetChange(ByVal Sh As Object, ByVal Target As Range)
+    Select Case Sh.Name
+        Case "Class_Insights"
+            If Not Intersect(Target, Sh.Range("B3,D3,F3,H3")) Is Nothing Then
+                If Not Intersect(Target, Sh.Range("B3")) Is Nothing Then
+                    Application.EnableEvents = False
+                    Sh.Range("D3").Value = "All"
+                    Application.EnableEvents = True
+                End If
+                Call BuildClassInsights
+            End If
+        Case "Alias_Map"
+            If Not Intersect(Target, Sh.Columns(2)) Is Nothing Then Call RegisterNewCategories
+        Case "Settings"
+            If Not Intersect(Target, Sh.Columns(5)) Is Nothing Then Call RefreshCategoryList
+    End Select
+End Sub
+
+Private Sub Workbook_SheetBeforeDoubleClick(ByVal Sh As Object, ByVal Target As Range, Cancel As Boolean)
+    If Sh.Name <> "Class_Insights" Then Exit Sub
+    If Val(CStr(Sh.Cells(Target.Row, 26).Value)) < 5 Then Exit Sub
+    Cancel = True
+    Worksheets("Master_Sheet").Activate
+    Call ShowStudentRow(CLng(Sh.Cells(Target.Row, 26).Value))
+End Sub
